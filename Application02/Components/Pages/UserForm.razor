@@ -1,0 +1,74 @@
+﻿@page "/user-form"
+@using System.ComponentModel.DataAnnotations
+
+<div class="container mt-4" style="max-width: 500px;">
+    <h3 class="mb-3">User Registration</h3>
+
+    @if (isSubmittedSuccessfully)
+    {
+        <div class="alert alert-success" role="alert">
+            <h4 class="alert-heading">Success!</h4>
+            <p>The form has been submitted successfully.</p>
+            <hr>
+            <p class="mb-0">
+                <strong>Name:</strong> @userModel.FirstName @userModel.LastName <br />
+                <strong>Email:</strong> @userModel.Email
+            </p>
+            <a href="/user-form" class="btn btn-outline-success btn-sm mt-3">Submit Another</a>
+        </div>
+    }
+    else
+    {
+        <EditForm Model="@userModel" OnValidSubmit="HandleValidSubmit" FormName="RegistrationForm" Enhance>
+            <DataAnnotationsValidator />
+
+            <div class="mb-3">
+                <label for="firstName" class="form-label">First Name</label>
+                <InputText id="firstName" class="form-control" @bind-Value="userModel.FirstName" />
+                <ValidationMessage For="@(() => userModel.FirstName)" class="text-danger small" />
+            </div>
+
+            <div class="mb-3">
+                <label for="lastName" class="form-label">Last Name</label>
+                <InputText id="lastName" class="form-control" @bind-Value="userModel.LastName" />
+                <ValidationMessage For="@(() => userModel.LastName)" class="text-danger small" />
+            </div>
+
+            <div class="mb-3">
+                <label for="email" class="form-label">Email Address</label>
+                <InputText id="email" class="form-control" @bind-Value="userModel.Email" />
+                <ValidationMessage For="@(() => userModel.Email)" class="text-danger small" />
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Submit</button>
+        </EditForm>
+    }
+</div>
+
+@code {
+    // [SupplyParameterFromForm] captures data from a static HTML POST request
+    [SupplyParameterFromForm]
+    public UserModel userModel { get; set; } = new UserModel();
+
+    // Explicitly check a query string or state because static SSR loses state on postback
+    [SupplyParameterFromQuery]
+    public bool isSubmittedSuccessfully { get; set; }
+
+    private void HandleValidSubmit()
+    {
+        isSubmittedSuccessfully = true;
+    }
+
+    public class UserModel
+    {
+        [Required(ErrorMessage = "First name is required.")]
+        public string FirstName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Last name is required.")]
+        public string LastName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Email address is required.")]
+        [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
+        public string Email { get; set; } = string.Empty;
+    }
+}

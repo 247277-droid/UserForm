@@ -1,0 +1,74 @@
+﻿@page "/"
+@using System.ComponentModel.DataAnnotations
+
+<div class="container mt-5" style="max-width: 500px;">
+    <div class="card shadow-sm p-4">
+        <h3 class="mb-3 text-center text-primary">User Registration</h3>
+
+        @if (isSubmittedSuccessfully)
+        {
+            <div class="alert alert-success mt-3" role="alert">
+                <h4 class="alert-heading">✨ Success!</h4>
+                <p>The form has been submitted successfully.</p>
+                <hr>
+                <p class="mb-0">
+                    <strong>Name:</strong> @userModel.FirstName @userModel.LastName <br />
+                    <strong>Email:</strong> @userModel.Email
+                </p>
+                <a href="/" class="btn btn-outline-success btn-sm mt-3 w-100">Submit Another</a>
+            </div>
+        }
+        else
+        {
+            <EditForm Model="@userModel" OnValidSubmit="HandleValidSubmit" FormName="RegistrationForm" Enhance>
+                <DataAnnotationsValidator />
+
+                <div class="mb-3">
+                    <label for="firstName" class="form-label font-weight-bold">First Name</label>
+                    <InputText id="firstName" class="form-control" @bind-Value="userModel.FirstName" placeholder="John" />
+                    <ValidationMessage For="@(() => userModel.FirstName)" class="text-danger small mt-1 d-block" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="lastName" class="form-label font-weight-bold">Last Name</label>
+                    <InputText id="lastName" class="form-control" @bind-Value="userModel.LastName" placeholder="Doe" />
+                    <ValidationMessage For="@(() => userModel.LastName)" class="text-danger small mt-1 d-block" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label font-weight-bold">Email Address</label>
+                    <InputText id="email" class="form-control" @bind-Value="userModel.Email" placeholder="john.doe@example.com" />
+                    <ValidationMessage For="@(() => userModel.Email)" class="text-danger small mt-1 d-block" />
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 mt-2">Submit Registration</button>
+            </EditForm>
+        }
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    public UserModel userModel { get; set; } = new UserModel();
+
+    [SupplyParameterFromQuery]
+    public bool isSubmittedSuccessfully { get; set; }
+
+    private void HandleValidSubmit()
+    {
+        isSubmittedSuccessfully = true;
+    }
+
+    public class UserModel
+    {
+        [Required(ErrorMessage = "First name is required.")]
+        public string FirstName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Last name is required.")]
+        public string LastName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Email address is required.")]
+        [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
+        public string Email { get; set; } = string.Empty;
+    }
+}
